@@ -1,0 +1,19 @@
+{
+  "name": "multisig-expense-manager",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npx hardhat test",
+    "compile": "npx hardhat compile"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^4.0.1",
+    "@nomicfoundation/hardhat-verify": "^3.0.2",
+    "@openzeppelin/contracts": "^4.9.0",
+    "chai": "^4.3.7",
+    "ethers": "^6.15.0",
+    "hardhat": "^3.0.6",
+    "mocha": "^10.0.0"
+  }
+}

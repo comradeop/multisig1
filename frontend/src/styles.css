@@ -1,0 +1,213 @@
+/* frontend/src/styles.css
+   Clean, final layout for Multisig Expense Manager
+   Replace your current file contents with this.
+*/
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap");
+
+:root{
+  --bg: #f4f7fb;
+  --page-max: 1180px;
+  --muted: #6b7280;
+  --text: #0b1a2b;
+  --card-bg: #ffffff;
+  --soft-card: #f8fafc;
+  --accent: #0ea5a4;
+  --accent-600: #0b8f8e;
+  --radius: 12px;
+  --shadow-soft: 0 10px 30px rgba(11,22,36,0.06);
+  --shadow-strong: 0 14px 45px rgba(11,22,36,0.09);
+  --gap: 20px;
+  --panel-pad: 16px;
+  --muted-2: #9aa6ae;
+}
+
+/* Base */
+*{ box-sizing:border-box; }
+html,body,#root{ height:100%; margin:0; background:var(--bg); font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial; color:var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+.app-shell{ max-width:var(--page-max); margin:28px auto; padding:18px 20px; }
+
+/* ---------- Topbar / Header ----------
+   Make the topbar taller so wallet pill doesn't overlap the cards.
+   This produces a stable header zone and keeps the grid aligned below.
+*/
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:center; /* keep main title centered */
+  position:relative;
+  height:120px;            /* increased height = extra space for wallet */
+  margin-bottom: 8px;
+}
+
+.brand-center { text-align:center; }
+.brand-title{ font-size:24px; font-weight:800; letter-spacing:-0.3px; color:var(--text); margin:0; }
+.brand-sub { font-size:13px; color:var(--muted); margin-top:6px; opacity:0.9; }
+
+/* ---------- Wallet pill (top-right) ----------
+   Keep wallet pill vertically centered inside the taller topbar.
+   The pill sits above the grid and won't overlap the Market Prices card.
+*/
+.top-actions {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%); /* center vertically in topbar */
+  z-index: 80;
+  display:flex;
+  flex-direction: column;
+  align-items:flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+/* small pill showing address+balance */
+.wallet-pill {
+  background: #fff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(11,22,36,0.06);
+  border: 1px solid rgba(11,22,36,0.04);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:150px;
+}
+.wallet-pill strong { font-weight:800; font-size:15px; }
+.wallet-pill .muted { font-size:12px; color:var(--muted); margin-top:4px; }
+
+/* wallet action buttons below the pill */
+.wallet-actions {
+  display:flex;
+  gap:8px;
+  margin-top:6px;
+  justify-content:flex-end;
+}
+.wallet-actions .btn {
+  padding:6px 12px;
+  font-size:13px;
+  border-radius:8px;
+}
+.wallet-actions .btn.copy {
+  background: #fff;
+  color: var(--accent);
+  border: 1px solid rgba(14,165,164,0.12);
+  box-shadow: none;
+}
+.wallet-actions .btn.disconnect {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(14,165,164,0.08);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:9px 14px;
+  border-radius:10px;
+  border:0;
+  cursor:pointer;
+  font-weight:700;
+  color:white;
+  background:var(--accent);
+  box-shadow: 0 8px 22px rgba(14,165,164,0.08);
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-strong); }
+.btn.small { padding:6px 10px; font-size:13px; border-radius:8px; }
+.btn.secondary { background:transparent; color:var(--accent-600); border:1px solid rgba(14,165,164,0.12); box-shadow:none; }
+.btn.ghost { background:transparent; color:var(--muted); border:1px solid rgba(11,22,36,0.04); box-shadow:none; font-weight:600; }
+
+/* ---------- Grid Layout ----------
+   Topbar is taller so the grid sits visually lower; card tops align.
+*/
+.dashboard-grid{
+  display:grid;
+  grid-template-columns: 280px 1fr 360px;
+  gap:var(--gap);
+  align-items:start; /* ensure card tops align */
+  width:100%;
+  margin-top:12px; /* small extra spacing below taller topbar */
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: linear-gradient(180deg,var(--card-bg),var(--soft-card));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: var(--panel-pad);
+  border: 1px solid rgba(11,22,36,0.03);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+/* Ensure three column cards align — give them consistent minimum height */
+.sidebar .card, .main .card, .rightbar .card { min-height: 200px; }
+
+/* ---------- Sidebar (left) ---------- */
+.sidebar .card { padding:14px; display:flex; flex-direction:column; gap:12px; align-items:stretch; }
+.contract-code { font-family:"Courier New",monospace; color:var(--muted-2); font-size:13px; }
+
+/* deposit row input */
+.actions-deposit-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
+.actions-deposit-row input { flex:1; min-width:80px; padding:10px; border-radius:8px; border:1px solid #e9eef0; background:#fff; }
+
+/* ---------- Panel bodies ---------- */
+.panel-body {
+  margin-top:8px;
+  padding:14px;
+  background:#ffffff;
+  border-radius:10px;
+  border:1px solid rgba(11,22,36,0.03);
+  box-shadow: 0 8px 26px rgba(11,22,36,0.04);
+  transition: max-height 220ms cubic-bezier(.2,.9,.2,1), opacity 160ms ease, padding 160ms ease;
+  overflow:hidden;
+}
+.panel-body.open { max-height: 1200px; opacity:1; padding:14px; }
+.panel-body.closed { max-height:0; opacity:0; padding-top:0; padding-bottom:0; }
+
+/* ---------- Proposals list / cards ---------- */
+.proposal-card { background:#fff; border-radius:10px; padding:12px; border:1px solid rgba(11,22,36,0.04); box-shadow: 0 6px 18px rgba(10,18,28,0.03); margin-bottom:12px; }
+.small-muted { font-size:12px; color:var(--muted); }
+
+/* ---------- Pricefeed (right) ---------- */
+.pricefeed-card { padding:12px; background: linear-gradient(180deg,#fff,#fbfdff); border-radius:10px; border:1px solid rgba(11,22,36,0.03); box-shadow: var(--shadow-soft); }
+.pricefeed-grid { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+
+/* create proposal small meta */
+.create-meta { font-size:13px; color:var(--muted); align-self:flex-end; }
+
+/* ---------- Multisig list rows ---------- */
+.multisig-row { display:flex; justify-content:space-between; align-items:center; gap:12px; border-radius:8px; padding:10px; background:#fff; border:1px solid rgba(11,22,36,0.03); box-shadow: 0 6px 18px rgba(11,22,36,0.03); }
+.multisig-row .left { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.multisig-row .right { display:flex; gap:8px; align-items:center; }
+
+/* highlight active */
+.active-multisig { border:1px solid rgba(14,165,164,0.12); background:linear-gradient(180deg,rgba(14,165,164,0.02),rgba(255,255,255,0)); }
+
+/* ---------- Modal (Your Multisigs expanded) ---------- */
+.multisig-modal-backdrop {
+  position:fixed; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center;
+  background: rgba(10,12,14,0.35); z-index: 9999; padding: 24px;
+}
+.multisig-modal {
+  width: min(980px, 96%);
+  max-height: 84vh;
+  overflow:auto;
+  background: linear-gradient(180deg,var(--card-bg),var(--soft-card));
+  border-radius:14px; padding:20px; box-shadow: 0 30px 80px rgba(11,22,36,0.35); border: 1px solid rgba(11,22,36,0.06);
+}
+
+/* ---------- small responsive tweaks ---------- */
+@media (max-width:1100px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .top-actions { position: static; transform:none; margin-top:8px; align-items:center; }
+  .rightbar { padding-top:0; }
+  .wallet-actions { justify-content:center; flex-wrap:wrap; }
+}
+
+/* ensure sidebar card children don't clip modal / buttons */
+.sidebar .card { overflow: visible; }

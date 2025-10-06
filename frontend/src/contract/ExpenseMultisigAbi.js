@@ -1,0 +1,36 @@
+// frontend/src/contract/ExpenseMultisigAbi.js
+export default [
+  {
+    "inputs":[
+      {"internalType":"address","name":"to","type":"address"},
+      {"internalType":"uint256","name":"value","type":"uint256"},
+      {"internalType":"string","name":"description","type":"string"},
+      {"internalType":"uint8","name":"ptype","type":"uint8"},
+      {"internalType":"address","name":"tokenOrSigner","type":"address"}
+    ],
+    "name":"createProposal",
+    "outputs":[{"internalType":"uint256","name":"","type":"uint256"}],
+    "stateMutability":"nonpayable","type":"function"
+  },
+  {"inputs":[{"internalType":"uint256","name":"proposalId","type":"uint256"}],"name":"approve","outputs":[],"stateMutability":"nonpayable","type":"function"},
+  {"inputs":[{"internalType":"uint256","name":"proposalId","type":"uint256"}],"name":"revoke","outputs":[],"stateMutability":"nonpayable","type":"function"},
+  {"inputs":[{"internalType":"uint256","name":"proposalId","type":"uint256"}],"name":"execute","outputs":[],"stateMutability":"nonpayable","type":"function"},
+  {"inputs":[],"name":"getProposalsCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+  {
+    "inputs":[{"internalType":"uint256","name":"id","type":"uint256"}],
+    "name":"getProposal",
+    "outputs":[
+      {"internalType":"address","name":"proposer","type":"address"},
+      {"internalType":"address","name":"to","type":"address"},
+      {"internalType":"uint256","name":"value","type":"uint256"},
+      {"internalType":"string","name":"description","type":"string"},
+      {"internalType":"bool","name":"executed","type":"bool"},
+      {"internalType":"uint256","name":"approvals","type":"uint256"},
+      {"internalType":"uint8","name":"ptype","type":"uint8"},
+      {"internalType":"address","name":"token","type":"address"}
+    ],
+    "stateMutability":"view","type":"function"
+  },
+  {"inputs":[],"name":"getSigners","outputs":[{"internalType":"address[]","name":"","type":"address[]"}],"stateMutability":"view","type":"function"},
+  {"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"isSigner","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"}
+];
