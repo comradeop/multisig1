@@ -2,8 +2,20 @@
 import React, { useEffect, useState, useRef } from "react";
 import { ethers } from "ethers";
 
+// constants
 const AURORA_CHAIN_ID_HEX = "0x4e4542b3";
-const AURORA_RPC = import.meta.env.VITE_AURORA_RPC || "https://0x4e4542b3.rpc.aurora-cloud.dev";
+let AURORA_RPC = import.meta.env.VITE_AURORA_RPC || "https://0x4e4542b3.rpc.aurora-cloud.dev";
+
+// Try to read from deployed-addresses.json (optional)
+try {
+  // eslint-disable-next-line import/no-unresolved, @typescript-eslint/no-var-requires
+  const deployed = require("../../deployed-addresses.json");
+  if (deployed?.AuroraRpc && !import.meta.env.VITE_AURORA_RPC) {
+    AURORA_RPC = deployed.AuroraRpc;
+  }
+} catch (e) {
+  // ignore if file not present
+}
 
 function shortAddr(a = "") {
   if (!a) return "";
@@ -18,6 +30,7 @@ export default function ConnectWallet({ onAccountChange, showShort = true }) {
 
   useEffect(() => {
     mounted.current = true;
+
     async function init() {
       if (!window.ethereum) return;
       try {
@@ -53,7 +66,9 @@ export default function ConnectWallet({ onAccountChange, showShort = true }) {
 
   async function fetchBalance(addr) {
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum || AURORA_RPC);
+      const provider = window.ethereum
+        ? new ethers.BrowserProvider(window.ethereum)
+        : new ethers.JsonRpcProvider(AURORA_RPC);
       const bal = await provider.getBalance(addr);
       setBalance(Number(ethers.formatEther(bal)));
     } catch (e) {
@@ -121,10 +136,10 @@ export default function ConnectWallet({ onAccountChange, showShort = true }) {
 
   function copyAddress() {
     if (!account) return;
-    navigator.clipboard.writeText(account).then(() => {
-      // light feedback
-      alert("Address copied to clipboard");
-    }).catch(() => alert("Copy failed"));
+    navigator.clipboard
+      .writeText(account)
+      .then(() => alert("Address copied to clipboard"))
+      .catch(() => alert("Copy failed"));
   }
 
   return (

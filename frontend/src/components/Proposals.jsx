@@ -6,7 +6,11 @@ import abi from "../contract/ExpenseMultisigAbi";
 const CONTRACT_ADDRESS_DEFAULT = import.meta.env.VITE_CONTRACT_ADDRESS;
 const AURORA_RPC = import.meta.env.VITE_AURORA_RPC;
 function getActiveContract() {
-  return localStorage.getItem("ACTIVE_MULTISIG") || CONTRACT_ADDRESS_DEFAULT;
+  try {
+    return localStorage.getItem("ACTIVE_MULTISIG") || CONTRACT_ADDRESS_DEFAULT;
+  } catch (e) {
+    return CONTRACT_ADDRESS_DEFAULT;
+  }
 }
 
 export default function Proposals() {
@@ -18,6 +22,11 @@ export default function Proposals() {
     try {
       const provider = new ethers.JsonRpcProvider(AURORA_RPC);
       const contractAddr = getActiveContract();
+      if (!contractAddr || !ethers.isAddress(contractAddr)) {
+        setProposals([]);
+        setLoading(false);
+        return console.warn("Cannot load proposals: invalid active contract:", contractAddr);
+      }
       const contract = new ethers.Contract(contractAddr, abi, provider);
 
       const countBN = await contract.getProposalsCount();
@@ -37,7 +46,7 @@ export default function Proposals() {
       }
       setProposals(items);
     } catch (err) {
-      console.error(err);
+      console.error("Could not load proposals:", err);
       alert("Could not load proposals: " + (err?.message || err));
       setProposals([]);
     } finally {
@@ -63,6 +72,8 @@ export default function Proposals() {
       await provider.send("eth_requestAccounts", []);
       const signer = await provider.getSigner();
       const active = getActiveContract();
+      if (!active || !ethers.isAddress(active)) return alert("No active multisig selected or invalid address.");
+
       const contract = new ethers.Contract(active, abi, signer);
 
       let tx;
@@ -74,7 +85,7 @@ export default function Proposals() {
       alert(`${action} successful`);
       loadProposals();
     } catch (err) {
-      console.error(err);
+      console.error("Action error:", err);
       alert("Action error: " + (err?.message || err));
     }
   }

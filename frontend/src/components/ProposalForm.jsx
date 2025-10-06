@@ -6,7 +6,11 @@ import { resolveEnsName } from "../utils/resolveEns";
 
 const CONTRACT_ADDRESS_DEFAULT = import.meta.env.VITE_CONTRACT_ADDRESS;
 function getActiveContract() {
-  return localStorage.getItem("ACTIVE_MULTISIG") || CONTRACT_ADDRESS_DEFAULT;
+  try {
+    return localStorage.getItem("ACTIVE_MULTISIG") || CONTRACT_ADDRESS_DEFAULT;
+  } catch (e) {
+    return CONTRACT_ADDRESS_DEFAULT;
+  }
 }
 
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -47,6 +51,7 @@ export default function ProposalForm({ onSubmitted }) {
     e.preventDefault();
     if (!window.ethereum) return alert("Install MetaMask");
     let toAddress = to.trim();
+
     try {
       if (toAddress.toLowerCase().endsWith(".eth")) {
         if (resolvedAddress) {
@@ -62,7 +67,14 @@ export default function ProposalForm({ onSubmitted }) {
       const provider = new ethers.BrowserProvider(window.ethereum);
       await provider.send("eth_requestAccounts", []);
       const signer = await provider.getSigner();
+
       const active = getActiveContract();
+      if (!active || !ethers.isAddress(active)) {
+        setLoading(false);
+        console.error("Proposal creation failed - invalid active contract:", active);
+        return alert("Active multisig contract not configured or invalid. Please select a multisig.");
+      }
+
       const contract = new ethers.Contract(active, abi, signer);
 
       const valueWei = amount ? ethers.parseEther(amount) : 0n;
@@ -89,8 +101,8 @@ export default function ProposalForm({ onSubmitted }) {
       setResolvedAddress(null);
       if (onSubmitted) onSubmitted();
     } catch (err) {
-      console.error(err);
-      alert("Error: " + (err?.message || err));
+      console.error("Proposal creation error:", err);
+      alert("Error: " + (err?.message || String(err)));
     } finally {
       setLoading(false);
     }

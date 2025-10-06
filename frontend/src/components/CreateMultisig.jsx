@@ -3,8 +3,19 @@ import React, { useState } from "react";
 import { ethers } from "ethers";
 import factoryAbi from "../contract/MultisigFactoryAbi";
 
-const FACTORY_ADDRESS = import.meta.env.VITE_FACTORY_ADDRESS;
+let FACTORY_ADDRESS = import.meta.env.VITE_FACTORY_ADDRESS || null;
 const AURORA_RPC = import.meta.env.VITE_AURORA_RPC || "https://testnet.aurora.dev";
+
+// Optional: fallback to deployed-addresses.json
+try {
+  // eslint-disable-next-line import/no-unresolved, @typescript-eslint/no-var-requires
+  const deployed = require("../../deployed-addresses.json");
+  if (!FACTORY_ADDRESS && deployed?.MultisigFactory) {
+    FACTORY_ADDRESS = deployed.MultisigFactory;
+  }
+} catch (e) {
+  // ignore if missing
+}
 
 export default function CreateMultisig({ onCreated }) {
   const [signersText, setSignersText] = useState("");
@@ -20,6 +31,10 @@ export default function CreateMultisig({ onCreated }) {
     const signers = parseSigners(signersText);
     if (signers.length < 1) return alert("Add at least one signer address");
     if (threshold < 1 || threshold > signers.length) return alert("Invalid threshold");
+
+    if (!FACTORY_ADDRESS || !ethers.isAddress(FACTORY_ADDRESS)) {
+      return alert("Factory address not configured properly. Please check your environment or deployed-addresses.json");
+    }
 
     try {
       setLoading(true);

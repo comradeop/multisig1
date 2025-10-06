@@ -4,8 +4,26 @@ import { ethers } from "ethers";
 import factoryAbi from "../contract/MultisigFactoryAbi";
 import multisigAbi from "../contract/ExpenseMultisigAbi"; // reuse your multisig ABI to call common functions
 
-const FACTORY_ADDRESS = import.meta.env.VITE_FACTORY_ADDRESS;
-const AURORA_RPC = import.meta.env.VITE_AURORA_RPC || "https://testnet.aurora.dev";
+// Try env var first, then deployed-addresses.json fallback (if present)
+let FACTORY_ADDRESS = import.meta.env.VITE_FACTORY_ADDRESS || null;
+let AURORA_RPC = import.meta.env.VITE_AURORA_RPC || "https://testnet.aurora.dev";
+
+// Attempt to import deployed-addresses.json if the file exists in the build.
+// NOTE: path is relative to this file: ../../deployed-addresses.json (frontend/deployed-addresses.json)
+let deployed = null;
+try {
+  // eslint-disable-next-line import/no-unresolved, @typescript-eslint/no-var-requires
+  deployed = require("../../deployed-addresses.json");
+  if (!FACTORY_ADDRESS && deployed && deployed.MultisigFactory) {
+    FACTORY_ADDRESS = deployed.MultisigFactory;
+  }
+  if (deployed && deployed.AuroraRpc && !import.meta.env.VITE_AURORA_RPC) {
+    AURORA_RPC = deployed.AuroraRpc;
+  }
+} catch (e) {
+  // file not present or bundler doesn't allow require — that's fine, fallback to env only
+  deployed = null;
+}
 
 function short(a = "") {
   if (!a) return "";
@@ -80,8 +98,18 @@ export default function MultisigList({ onSelect, connectedAccount }) {
   async function load() {
     setLoading(true);
     try {
+      // Validate factory address before trying to instantiate it
+      if (!FACTORY_ADDRESS || !ethers.isAddress(FACTORY_ADDRESS)) {
+        console.warn("Factory address not configured or invalid:", FACTORY_ADDRESS);
+        setList([]);
+        setLoading(false);
+        return;
+      }
+
       const provider = new ethers.JsonRpcProvider(AURORA_RPC);
       const factory = new ethers.Contract(FACTORY_ADDRESS, factoryAbi, provider);
+
+      // getAll may return addresses or an object — normalize to array
       const arr = await factory.getAll();
       const addresses = Array.isArray(arr) ? arr : [];
 
@@ -94,9 +122,12 @@ export default function MultisigList({ onSelect, connectedAccount }) {
 
       // Filter: for each multisig address, check if connectedAccount is a signer.
       const filtered = [];
-      // create a single provider contract instance to reuse ABI for quick checks
       for (const addr of addresses) {
         try {
+          if (!addr || !ethers.isAddress(addr)) {
+            console.warn("Skipping invalid multisig address from factory:", addr);
+            continue;
+          }
           const msContract = new ethers.Contract(addr, multisigAbi, provider);
           const ok = await isSignerOf(msContract, connectedAccount);
           if (ok) filtered.push(addr);
@@ -131,7 +162,8 @@ export default function MultisigList({ onSelect, connectedAccount }) {
   }
 
   function openExplorer(a) {
-    const base = import.meta.env.VITE_EXPLORER || "https://0x4e4542b3.explorer.aurora-cloud.dev";
+    const base = import.meta.env.VITE_EXPLORER || (deployed && deployed.VITE_EXPLORER) || "https://0x4e4542b3.explorer.aurora-cloud.dev";
+    if (!a) return;
     window.open(`${base}/address/${a}`, "_blank");
   }
 
